@@ -658,7 +658,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
           <ol class="deposit-steps">
             <li data-step="1"><b>Send the booking request</b> above so we can check your date.</li>
             <li data-step="2"><b>Wait for quote approval</b> — we confirm the date and final quote first.</li>
-            <li data-step="3"><b>Pay the deposit</b> through Square — tap the button below and enter the exact amount shown here on Square.</li>
+            <li data-step="3"><b>Pay the deposit</b> through Square — tap the button below, exact amount is pre-filled on Square.</li>
           </ol>
           <button type="button" class="approve-toggle" id="approveToggle" aria-pressed="false">
             <span>My date and quote have been approved</span>
@@ -666,7 +666,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
           </button>
           <a class="btn btn-gold" id="payDepositBtn" href="https://checkout.square.site/merchant/MLE32P2VBMRZ9/checkout/Y5PSFFD3JNOTYESE2XBHE4EC" target="_blank" rel="noopener">Pay deposit on Square</a>
           <div class="deposit-status" id="depositStatus" role="status" aria-live="polite"></div>
-          <p>The button opens our Square checkout in a new tab — enter <b id="manualDepositAmt">$0</b> there, with your name and event date in the notes or custom fields if Square offers them. Your date is confirmed only after the deposit clears and the booking agreement is accepted. The balance is due on the day.</p>
+          <p>The button creates your exact Square checkout — <b id="manualDepositAmt">$0</b> pre-filled. Your date is confirmed only after the deposit clears and the booking agreement is accepted. The balance is due on the day.</p>
           <div class="deposit-fallback" id="depositFallback">
             <h5>Deposit details</h5>
             <p>Keep these handy for the Square page, or copy them and send them to us if anything looks off.</p>
@@ -692,7 +692,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
       <div class="faq-item reveal"><h3>What's included in the bar packages?</h3><p>The portable bar, professional tools, signature and classic cocktails, quantity planning, setup and teardown. The Signature and Full Reception also include a standard printed menu for the bar top. Premium themed menu design ($99) is an optional upgrade.</p></div>
       <div class="faq-item reveal"><h3>What is Bar Essentials?</h3><p>It's priced per guest first: $5/guest for the first 80 guests, $3/guest after that, capped at $600 no matter how big the party gets. So 40 guests × $5 = $200, 80 guests × $5 = $400, 100 guests (80 × $5 + 20 × $3) = $460, and 150 or 200 guests both land on the $600 cap. It includes ice, mixers, garnish, cups, napkins, straws and water station supplies, so your shopping list is just bottles. It's included by default in the booking builder — if you'd rather supply your own ice, mixers, garnish and cups, tap the Bar Essentials toggle to remove it when you book.</p></div>
       <div class="faq-item wide reveal"><h3>Why does Bar Essentials matter?</h3><p>It's what makes the drinks taste right all night. Proper ice keeps cocktails cold without watering them down too fast — shaken drinks are shaken with ice, then served over fresh ice in the glass, so one bag never goes as far as people expect. Fresh garnish and mixers add the aroma, flavour and finish that make a drink look and taste complete. And enough cups, napkins, straws and water station supplies on hand means no mid-party store run. At $5/guest for the first 80 guests, $3/guest after that, capped at $600, it's less than one drink at a bar per guest — which is why it's included by default. Supplying everything yourself? Tap the visible Bar Essentials toggle to remove it.</p></div>
-      <div class="faq-item reveal"><h3>How do deposits and extra time work?</h3><p>Send a booking request first — no payment up front. Once we've confirmed your date and final quote, mark the quote as approved in the booking builder and tap “Pay deposit on Square.” That opens our Square checkout in a new tab — enter the 30% deposit shown in the builder and add your name and event date in the notes or custom fields if available. Your date is confirmed only after the deposit clears and the booking agreement is accepted; the balance is due on the day. Need us longer? Extra service time is $95/hour on Bartender Only and $175/hour on the bar packages, and a second bartender can be added for $250.</p></div>
+      <div class="faq-item reveal"><h3>How do deposits and extra time work?</h3><p>Send a booking request first — no payment up front. Once we've confirmed your date and final quote, mark the quote as approved in the booking builder and tap “Pay deposit on Square.” That creates your exact Square checkout with the 30% deposit pre-filled. Your date is confirmed only after the deposit clears and the booking agreement is accepted; the balance is due on the day. Need us longer? Extra service time is $95/hour on Bartender Only and $175/hour on the bar packages, and a second bartender can be added for $250.</p></div>
       <div class="faq-item reveal"><h3>Can you run a cash bar?</h3><p>No — we serve only and never sell alcohol. Your guests drink what you supply.</p></div>
       <div class="faq-item reveal"><h3>Can you handle a sangeet, jaggo or big family reception?</h3><p>Yes — that's home turf. For 80–100+ guests we recommend a second bartender ($250), and a second service point at 150+, so nobody spends the night in a line. Whisky and the classics, plus Punjabi-inspired signatures.</p></div>
       <div class="faq-item reveal"><h3>What about guests who don't drink?</h3><p>They get a real menu, not an afterthought: nimbu pani and mango mint coolers, rose lassi, berry spritz and masala chai, plus a mocktail station add-on ($149) and the 10L chai stand ($129). Elders, drivers, kids and anyone pacing themselves are covered all night.</p></div>
@@ -742,9 +742,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
     chaiRefill:{label:"Extra 10L chai refill",price:59}
   };
   var state={pkg:"signature",addons:{kit:true},founding:true,quoteApproved:false,approvedSignature:null};
-  // This site is static (GitHub Pages / Muse), so there is no server to
-  // create an exact-amount Square checkout. The pay button is a plain link
-  // to the Square checkout; the client enters the 30% amount shown here.
+  var DEPOSIT_API="https://60pour-api.60pourmobilebar.workers.dev/api/square-deposit";
   function $(id){return document.getElementById(id)}
   function money(n){var a=Math.abs(n);return (n<0?"-$":"$")+a.toLocaleString("en-CA",{minimumFractionDigits:Number.isInteger(a)?0:2,maximumFractionDigits:2})}
   var toastTimer;
@@ -832,8 +830,8 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
   function depositDetailsText(){
     var p=PKGS[state.pkg],e=estimate();
     return [
-      "6-0-Pour booking deposit (manual Square payment)",
-      "Deposit to enter on Square: "+money(e.total*0.3),
+      "6-0-Pour booking deposit",
+      Deposit: "+money(e.total*0.3),
       "Estimated total: "+money(e.total),
       "Name: "+($("fName").value.trim()||"—"),
       "Contact: "+($("fContact").value.trim()||"—"),
@@ -974,12 +972,15 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
       if(first.focus)setTimeout(function(){first.focus({preventScroll:true})},450);
       return;
     }
-    // All good: let the link open Square in a new tab, and leave the
-    // amount + copyable details here so they are easy to find.
+    e.preventDefault();
     clearDepositStatus();
     $("depositFallback").classList.add("show");
-    setDepositStatus("success","Square is opening in a new tab. Enter "+money(estimate().total*0.3)+" there, with your name and event date in the notes or custom fields if Square offers them. If the new tab didn't open, tap the button again.");
-    toast("Opening Square — enter "+money(estimate().total*0.3));
+    setDepositStatus("success","Creating your exact Square checkout...");
+    var payload={package:state.pkg,guests:guests(),name:$("fName").value.trim(),contact:$("fContact").value.trim(),date:$("fDate").value,quoteApproved:true,founding:state.founding,barEssentials:!!state.addons.kit,chai:!!state.addons.chai,chaiRefill:!!state.addons.chaiRefill,extraHour:!!state.addons.hour,secondBartender:!!state.addons.second};
+    fetch(DEPOSIT_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.url){setDepositStatus("success","Square checkout ready — opening exact deposit "+money(estimate().total*0.3));window.open(d.url,"_blank","noopener");}
+      else{setDepositStatus("error","Square checkout could not be created. Copy deposit details and send them to us.");}
+    }).catch(function(){setDepositStatus("error","Square checkout could not be created. Copy deposit details and send them to us.");});
   });
   // Founding offer deadline: April 20, 2027, 11:59 PM America/Vancouver (PDT, UTC-7 in April)
   var OFFER_END=new Date("2027-04-20T23:59:59-07:00").getTime();
