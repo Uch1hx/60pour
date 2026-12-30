@@ -204,7 +204,10 @@ section{padding:110px 0}
 .estimate .essentials-toggle[aria-pressed="false"] .essentials-copy b{color:#b7ab90}
 .estimate .essentials-toggle[aria-pressed="false"] .essentials-state{background:transparent;color:var(--cream);border-color:rgba(247,239,224,.45)}
 @media (max-width:520px){.essentials-toggle{flex-direction:column;align-items:stretch;gap:12px}.essentials-state{text-align:center;white-space:normal}}
-.estimate{position:sticky;top:calc(var(--nav-h) + 18px);background:var(--black);color:var(--cream)}
+.estimate{background:var(--black);color:var(--cream)}
+/* The estimate card is taller than most viewports; sticking it would trap
+   the deposit button below the fold, so only stick on very tall screens. */
+@media (min-width:861px) and (min-height:1450px){.estimate{position:sticky;top:calc(var(--nav-h) + 18px)}}
 .estimate .sub{color:#b7ab90}
 .est-lines{display:grid;gap:12px;font-size:.98rem;margin:22px 0}
 .est-lines div{display:flex;justify-content:space-between;gap:16px}
@@ -237,6 +240,9 @@ section{padding:110px 0}
 .deposit-status.show{display:block}
 .deposit-status.error{background:#2e2410;border:1px solid #57451c;color:#f0d9a0}
 .deposit-status.loading{background:rgba(247,239,224,.08);border:1px solid rgba(247,239,224,.22);color:#e9dfc6}
+.deposit-status.success{background:#1d2b16;border:1px solid #435c2e;color:#d9ecc4}
+.field input.needs-attention{outline:3px solid var(--amber-bright);outline-offset:1px;background:#fff}
+.approve-toggle.needs-attention{border-color:var(--amber-bright);background:rgba(232,179,75,.16)}
 .deposit-fallback{display:none;margin-top:16px;padding-top:16px;border-top:1px dashed rgba(247,239,224,.25)}
 .deposit-fallback.show{display:block}
 .deposit-fallback h5{margin:0;font-size:.98rem}
@@ -652,19 +658,18 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
           <ol class="deposit-steps">
             <li data-step="1"><b>Send the booking request</b> above so we can check your date.</li>
             <li data-step="2"><b>Wait for quote approval</b> — we confirm the date and final quote first.</li>
-            <li data-step="3"><b>Pay the deposit</b> through Square — enter the exact amount shown here if Square asks for one.</li>
+            <li data-step="3"><b>Pay the deposit</b> through Square — tap the button below and enter the exact amount shown here on Square.</li>
           </ol>
           <button type="button" class="approve-toggle" id="approveToggle" aria-pressed="false">
             <span>My date and quote have been approved</span>
             <span class="approve-state" id="approveState">Not yet</span>
           </button>
+          <a class="btn btn-gold" id="payDepositBtn" href="https://checkout.square.site/merchant/MLE32P2VBMRZ9/checkout/Y5PSFFD3JNOTYESE2XBHE4EC" target="_blank" rel="noopener">Pay deposit on Square</a>
           <div class="deposit-status" id="depositStatus" role="status" aria-live="polite"></div>
-          <button type="button" class="btn btn-gold" id="payDepositBtn">Continue to Square deposit</button>
-          <p>We'll try to open Square with this deposit filled in. If that isn't available, the manual Square link below appears instead and you enter the amount shown here yourself. Your date is confirmed only after the deposit clears and the booking agreement is accepted. The balance is due on the day.</p>
+          <p>The button opens our Square checkout in a new tab — enter <b id="manualDepositAmt">$0</b> there, with your name and event date in the notes or custom fields if Square offers them. Your date is confirmed only after the deposit clears and the booking agreement is accepted. The balance is due on the day.</p>
           <div class="deposit-fallback" id="depositFallback">
-            <h5>Manual deposit</h5>
-            <p>If exact-amount checkout can't be created, use the manual Square link and enter <b id="manualDepositAmt">$0</b> yourself, with your name and event date in the notes or custom fields if available.</p>
-            <a class="btn btn-line" href="https://checkout.square.site/merchant/MLE32P2VBMRZ9/checkout/Y5PSFFD3JNOTYESE2XBHE4EC" target="_blank" rel="noopener">Manual deposit on Square</a>
+            <h5>Deposit details</h5>
+            <p>Keep these handy for the Square page, or copy them and send them to us if anything looks off.</p>
             <button type="button" class="btn btn-line" id="copyDepositBtn">Copy deposit details</button>
           </div>
         </div>
@@ -687,7 +692,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
       <div class="faq-item reveal"><h3>What's included in the bar packages?</h3><p>The portable bar, professional tools, signature and classic cocktails, quantity planning, setup and teardown. The Signature and Full Reception also include a standard printed menu for the bar top. Premium themed menu design ($99) is an optional upgrade.</p></div>
       <div class="faq-item reveal"><h3>What is Bar Essentials?</h3><p>It's priced per guest first: $5/guest for the first 80 guests, $3/guest after that, capped at $600 no matter how big the party gets. So 40 guests × $5 = $200, 80 guests × $5 = $400, 100 guests (80 × $5 + 20 × $3) = $460, and 150 or 200 guests both land on the $600 cap. It includes ice, mixers, garnish, cups, napkins, straws and water station supplies, so your shopping list is just bottles. It's included by default in the booking builder — if you'd rather supply your own ice, mixers, garnish and cups, tap the Bar Essentials toggle to remove it when you book.</p></div>
       <div class="faq-item wide reveal"><h3>Why does Bar Essentials matter?</h3><p>It's what makes the drinks taste right all night. Proper ice keeps cocktails cold without watering them down too fast — shaken drinks are shaken with ice, then served over fresh ice in the glass, so one bag never goes as far as people expect. Fresh garnish and mixers add the aroma, flavour and finish that make a drink look and taste complete. And enough cups, napkins, straws and water station supplies on hand means no mid-party store run. At $5/guest for the first 80 guests, $3/guest after that, capped at $600, it's less than one drink at a bar per guest — which is why it's included by default. Supplying everything yourself? Tap the visible Bar Essentials toggle to remove it.</p></div>
-      <div class="faq-item reveal"><h3>How do deposits and extra time work?</h3><p>Send a booking request first — no payment up front. Once we've confirmed your date and final quote, mark the quote as approved in the booking builder and tap “Continue to Square deposit.” We'll try to open Square with the 30% deposit from your estimate filled in; if that isn't available, the builder shows a manual Square link instead — enter the deposit shown and add your name and event date in the notes or custom fields if available. Your date is confirmed only after the deposit clears and the booking agreement is accepted; the balance is due on the day. Need us longer? Extra service time is $95/hour on Bartender Only and $175/hour on the bar packages, and a second bartender can be added for $250.</p></div>
+      <div class="faq-item reveal"><h3>How do deposits and extra time work?</h3><p>Send a booking request first — no payment up front. Once we've confirmed your date and final quote, mark the quote as approved in the booking builder and tap “Pay deposit on Square.” That opens our Square checkout in a new tab — enter the 30% deposit shown in the builder and add your name and event date in the notes or custom fields if available. Your date is confirmed only after the deposit clears and the booking agreement is accepted; the balance is due on the day. Need us longer? Extra service time is $95/hour on Bartender Only and $175/hour on the bar packages, and a second bartender can be added for $250.</p></div>
       <div class="faq-item reveal"><h3>Can you run a cash bar?</h3><p>No — we serve only and never sell alcohol. Your guests drink what you supply.</p></div>
       <div class="faq-item reveal"><h3>Can you handle a sangeet, jaggo or big family reception?</h3><p>Yes — that's home turf. For 80–100+ guests we recommend a second bartender ($250), and a second service point at 150+, so nobody spends the night in a line. Whisky and the classics, plus Punjabi-inspired signatures.</p></div>
       <div class="faq-item reveal"><h3>What about guests who don't drink?</h3><p>They get a real menu, not an afterthought: nimbu pani and mango mint coolers, rose lassi, berry spritz and masala chai, plus a mocktail station add-on ($149) and the 10L chai stand ($129). Elders, drivers, kids and anyone pacing themselves are covered all night.</p></div>
@@ -707,7 +712,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
           <a href="tel:+16044181667">604-418-1667</a>
           <a href="https://wa.me/16044181667" target="_blank" rel="noopener">WhatsApp</a>
           <a href="mailto:60pourmobilebar@gmail.com">60pourmobilebar@gmail.com</a>
-          <a href="https://checkout.square.site/merchant/MLE32P2VBMRZ9/checkout/Y5PSFFD3JNOTYESE2XBHE4EC" target="_blank" rel="noopener">Manual deposit after quote approval (Square)</a>
+          <a href="https://checkout.square.site/merchant/MLE32P2VBMRZ9/checkout/Y5PSFFD3JNOTYESE2XBHE4EC" target="_blank" rel="noopener">Pay deposit after quote approval (Square)</a>
         </div>
       </div>
       <a class="btn btn-dark" href="#packages">Choose a package</a>
@@ -736,12 +741,10 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
     chai:{label:"Chai stand — 10L masala chai (~40 small cups)",price:129},
     chaiRefill:{label:"Extra 10L chai refill",price:59}
   };
-  var state={pkg:"signature",addons:{kit:true},founding:true,quoteApproved:false,approvedSignature:null,paying:false};
-  // Dynamic deposits are created server-side: the browser sends only the
-  // booking selections below, never an amount. The server recalculates the
-  // 30% deposit from package/guests/add-ons/founding/Bar Essentials/chai,
-  // creates the Square payment link, and returns {url} for redirect.
-  var SQUARE_DEPOSIT_ENDPOINT="api/square-deposit";
+  var state={pkg:"signature",addons:{kit:true},founding:true,quoteApproved:false,approvedSignature:null};
+  // This site is static (GitHub Pages / Muse), so there is no server to
+  // create an exact-amount Square checkout. The pay button is a plain link
+  // to the Square checkout; the client enters the 30% amount shown here.
   function $(id){return document.getElementById(id)}
   function money(n){var a=Math.abs(n);return (n<0?"-$":"$")+a.toLocaleString("en-CA",{minimumFractionDigits:Number.isInteger(a)?0:2,maximumFractionDigits:2})}
   var toastTimer;
@@ -826,18 +829,6 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
     return JSON.stringify({pkg:state.pkg,guests:guests(),founding:state.founding,
       addons:Object.keys(state.addons).filter(function(k){return state.addons[k]}).sort()});
   }
-  function depositPayload(){
-    // Selections only — deliberately no total/deposit amount. The server
-    // owns pricing and must reject anything it cannot recalculate itself.
-    return {
-      package:state.pkg,
-      guests:guests(),
-      foundingOffer:state.founding,
-      addons:Object.keys(state.addons).filter(function(k){return state.addons[k]}),
-      client:{name:$("fName").value.trim(),contact:$("fContact").value.trim()},
-      event:{date:$("fDate").value,city:$("fCity").value,type:$("fType").value,notes:$("fNotes").value.trim()}
-    };
-  }
   function depositDetailsText(){
     var p=PKGS[state.pkg],e=estimate();
     return [
@@ -863,19 +854,26 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
     el.className="deposit-status";el.textContent="";
   }
   function depositProblems(){
+    // Each problem names the control to highlight/scroll to, so a blocked
+    // click always shows the visitor exactly what to fix.
     var problems=[];
-    if(!state.quoteApproved)problems.push("confirm above that your date and quote have been approved");
-    if(!$("fName").value.trim())problems.push("add your name");
+    if(!$("fName").value.trim())problems.push({id:"fName",text:"add your name"});
     var contact=$("fContact").value.trim();
-    if(!contact||(contact.indexOf("@")<0&&contact.replace(/\D/g,"").length<7))problems.push("add a valid email or phone");
+    if(!contact||(contact.indexOf("@")<0&&contact.replace(/\D/g,"").length<7))problems.push({id:"fContact",text:"add a valid email or phone"});
     var dateVal=$("fDate").value;
-    if(!dateVal)problems.push("pick your event date");
+    if(!dateVal)problems.push({id:"fDate",text:"pick your event date"});
     else{
       var today=new Date();today.setHours(0,0,0,0);
       var picked=new Date(dateVal+"T00:00:00");
-      if(isNaN(picked)||picked<today)problems.push("pick an event date that hasn't passed");
+      if(isNaN(picked)||picked<today)problems.push({id:"fDate",text:"pick an event date that hasn't passed"});
     }
+    if(!state.quoteApproved)problems.push({id:"approveToggle",text:"confirm that your date and quote have been approved"});
     return problems;
+  }
+  function flagDepositProblems(problems){
+    ["fName","fContact","fDate","approveToggle"].forEach(function(id){
+      $(id).classList.toggle("needs-attention",problems.some(function(p){return p.id===id}));
+    });
   }
   function render(){
     var p=PKGS[state.pkg],e=estimate();
@@ -896,7 +894,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
     $("depositSummary").textContent="30% of "+money(e.total)+" · "+p.name+" · "+guests()+(guests()===1?" guest":" guests")+($("fDate").value?" · "+$("fDate").value:"");
     $("approveToggle").setAttribute("aria-pressed",state.quoteApproved?"true":"false");
     $("approveState").textContent=state.quoteApproved?"Approved":"Not yet";
-    if(!state.paying)$("payDepositBtn").textContent="Continue to Square deposit — "+money(e.total*0.3);
+    $("payDepositBtn").textContent="Pay deposit on Square — "+money(e.total*0.3);
     var warn=$("guestWarn"),g=guests();
     if(g>p.guests&&state.pkg!=="reception"){
       warn.textContent="Heads up: "+g+" guests is over the "+p.guests+" this package covers. Add the second bartender or step up a package so nobody waits at the bar.";
@@ -924,6 +922,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
     document.querySelectorAll("[data-kit-est-detail]").forEach(function(el){
       el.textContent=state.addons.kit?essentialsLabel(g).replace("Bar Essentials \u2014 ","")+" \u00b7 ice, mixers, garnish, cups & more":"Host supplies ice, mixers, garnish & cups \u00b7 $5/guest first 80, $3 after, capped $600";
     });
+    if(document.querySelector(".needs-attention"))flagDepositProblems(depositProblems());
     $("chaiRefillChip").disabled=!state.addons.chai;
   }
   $("fPkg").addEventListener("change",function(){state.pkg=this.value;render()});
@@ -959,56 +958,28 @@ footer .fine{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;f
     render();
   });
   $("copyDepositBtn").addEventListener("click",function(){copyText(depositDetailsText(),"Deposit details copied")});
-  function showManualFallback(){
-    $("depositFallback").classList.add("show");
-    setDepositStatus("error","Exact-amount checkout isn't available here, so use the manual deposit below — enter "+money(estimate().total*0.3)+" on Square, or copy the deposit details and send them to us. Nothing has been charged.");
-  }
-  $("payDepositBtn").addEventListener("click",function(){
-    if(state.paying)return;
+  $("payDepositBtn").addEventListener("click",function(e){
     var problems=depositProblems();
+    flagDepositProblems(problems);
     if(problems.length){
-      setDepositStatus("error","Before paying, please "+problems.join(", ")+". The deposit is only due after we've approved your date and quote.");
-      $("depositBox").scrollIntoView({behavior:"smooth",block:"center"});
+      // Stop the Square tab and show exactly what is missing: a message
+      // right under the button, a toast, highlighted fields, and a jump
+      // to the first thing to fix.
+      e.preventDefault();
+      var msg="Before paying, please "+problems.map(function(p){return p.text}).join(", ")+". The deposit is only due after we've approved your date and quote — send the booking request above first if you haven't yet.";
+      setDepositStatus("error",msg);
+      toast("Almost there — "+problems[0].text);
+      var first=$(problems[0].id);
+      first.scrollIntoView({behavior:"smooth",block:"center"});
+      if(first.focus)setTimeout(function(){first.focus({preventScroll:true})},450);
       return;
     }
-    // Static hosting (GitHub Pages, file://) has no deposit endpoint:
-    // go straight to the manual Square link instead of a doomed request.
-    if(window.location.protocol==="file:"||/(^|\.)github\.io$/.test(window.location.hostname)){
-      showManualFallback();
-      $("depositFallback").scrollIntoView({behavior:"smooth",block:"center"});
-      return;
-    }
-    state.paying=true;
-    var btn=$("payDepositBtn");
-    btn.disabled=true;btn.textContent="Creating your Square checkout…";
-    setDepositStatus("loading","Creating your exact-amount Square checkout — one moment.");
-    var controller=("AbortController" in window)?new AbortController():null;
-    var timer=controller?setTimeout(function(){controller.abort()},15000):null;
-    fetch(SQUARE_DEPOSIT_ENDPOINT,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(depositPayload()),
-      signal:controller?controller.signal:undefined
-    }).then(function(res){
-      if(timer)clearTimeout(timer);
-      if(!res.ok)throw new Error("deposit endpoint "+res.status);
-      return res.json();
-    }).then(function(data){
-      var url=data&&(data.url||data.checkoutUrl||(data.paymentLink&&data.paymentLink.url));
-      var parsed=null;
-      try{parsed=url?new URL(url):null}catch(e){parsed=null}
-      if(!parsed||parsed.protocol!=="https:"||!/(^|\.)square\.site$|(^|\.)squareup\.com$/.test(parsed.hostname)){
-        throw new Error("no Square checkout URL returned");
-      }
-      setDepositStatus("loading","Your Square checkout is ready — opening it now.");
-      window.location.assign(parsed.href);
-    }).catch(function(){
-      if(timer)clearTimeout(timer);
-      state.paying=false;
-      btn.disabled=false;
-      render();
-      showManualFallback();
-    });
+    // All good: let the link open Square in a new tab, and leave the
+    // amount + copyable details here so they are easy to find.
+    clearDepositStatus();
+    $("depositFallback").classList.add("show");
+    setDepositStatus("success","Square is opening in a new tab. Enter "+money(estimate().total*0.3)+" there, with your name and event date in the notes or custom fields if Square offers them. If the new tab didn't open, tap the button again.");
+    toast("Opening Square — enter "+money(estimate().total*0.3));
   });
   // Founding offer deadline: April 20, 2027, 11:59 PM America/Vancouver (PDT, UTC-7 in April)
   var OFFER_END=new Date("2027-04-20T23:59:59-07:00").getTime();
